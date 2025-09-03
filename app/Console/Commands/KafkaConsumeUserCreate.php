@@ -61,11 +61,49 @@ class KafkaConsumeUserCreate extends Command
             // }
 
             // Normal json
-            $data = json_decode($message->getValue(), true);
-            if (isset($data['email'])) {
-                Mail::to($data['email'])->send(new WelcomeEmail($data));
-                Log::info("Welcome email sent to: " . $data['email']);
+            try {
+                $data = json_decode($message->getValue(), true);
+
+                if (isset($data['email'])) {
+                    Mail::to($data['email'])->send(new WelcomeEmail($data));
+                    Log::info("Welcome email sent to: " . $data['email']);
+                }
+
+                // Ack after successful processing
+                // $this->kafka->ack($message); //custom commit 
+            } catch (\Exception $e) {
+                Log::error("Failed to process message: " . $e->getMessage());
+                // Optional: Push to dead-letter topic for failed messages
             }
+
+
+            // retry logic if you want
+            // $maxRetries = 3; // maximum retry attempts
+            // $attempt = 0;
+
+            // while ($attempt < $maxRetries) {
+            //     try {
+            //         $data = json_decode($message->getValue(), true);
+
+            //         if (isset($data['email'])) {
+            //             Mail::to($data['email'])->send(new WelcomeEmail($data));
+            //             Log::info("Welcome email sent to: " . $data['email']);
+            //         }
+
+            //         // Success হলে loop break
+            //         break;
+            //     } catch (\Exception $e) {
+            //         $attempt++;
+            //         Log::error("Failed to send email. Attempt {$attempt}. Error: " . $e->getMessage());
+            //         sleep(2); // short delay before retry
+            //     }
+            // }
+
+            // // Final failure logging
+            // if ($attempt === $maxRetries) {
+            //     Log::error("Giving up sending email to {$data['email']} after {$maxRetries} attempts.");
+            //     // Optional: push to dead-letter topic
+            // }
         });
     }
 }
