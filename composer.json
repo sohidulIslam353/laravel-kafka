@@ -71,6 +71,7 @@
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {
+            "beberlei/composer-monorepo-plugin": true,
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
         }

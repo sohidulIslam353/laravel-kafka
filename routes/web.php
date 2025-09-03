@@ -9,4 +9,4 @@ Route::get('/', function () {
 });
 
 // user creation route
-Route::get('/users', [UserController::class, 'store']);
+Route::get('/user-create', [UserController::class, 'store']);

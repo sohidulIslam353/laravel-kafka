@@ -44,6 +44,23 @@ class KafkaConsumeUserCreate extends Command
 
         // call back function
         $this->kafka->consume($topic, function ($message) {
+
+            // // Avro binary data
+            // $stream = fopen('php://memory', 'w+');
+            // fwrite($stream, $message->getValue());
+            // rewind($stream);
+
+            // // Deserialize using Avro
+            // $reader = new AvroDataIOReader($stream, new AvroIODatumReader());
+            // $data = iterator_to_array($reader); // Avro data array
+            // $user = $data[0]; // Only one record
+
+            // if (isset($user['email'])) {
+            //     Mail::to($user['email'])->send(new WelcomeEmail($user));
+            //     Log::info("Welcome email sent to: " . $user['email']);
+            // }
+
+            // Normal json
             $data = json_decode($message->getValue(), true);
             if (isset($data['email'])) {
                 Mail::to($data['email'])->send(new WelcomeEmail($data));

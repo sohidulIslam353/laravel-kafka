@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Services\KafkaService;
-
+use AvroSchema;
+use AvroDataIOWriter;
+use AvroIODatumWriter;
 
 
 class UserController extends Controller
@@ -25,8 +27,20 @@ class UserController extends Controller
             'email_verified_at' => now(),
         ];
 
+        // // Avro Schema load
+        // $schema = AvroSchema::parse(file_get_contents(storage_path('schemas/user.avsc')));
+        // // Serialize user data into Avro binary
+        // $stream = fopen('php://memory', 'w+');
+        // $writer = new AvroDataIOWriter($stream, new AvroIODatumWriter(), $schema);
+        // $writer->append($user);
+        // $writer->close();
+        // rewind($stream);
+        // $avroData = stream_get_contents($stream);
+        //$this->kafka->send('user-create', json_encode($avroData), 'user-create');
+
+
         $this->kafka->send('user-create', json_encode($user), 'user-create');
 
-        return 'Message sent!';
+        return 'User Created Event Published!';
     }
 }
